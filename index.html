@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BEFORE DISASTER // ARCHIVE OS v3.0</title>
+  <link rel="icon" type="image/png" href="images/Logos/Devil_Logo_Page.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #08070c;
+      --grid-line: rgba(157, 78, 221, 0.14);
+      --pink: #ff2a85;
+      --pink-glow: rgba(255, 42, 133, 0.45);
+      --purple: #7b2cbf;
+      --purple-light: #c77dff;
+      --panel-bg: rgba(14, 12, 22, 0.95);
+      --text-main: #f4f4f8;
+      --text-muted: #a69cac;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 36px 36px;
+      color: var(--text-main);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.12),
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* WELCOME OVERLAY */
+    #welcome-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #180929 0%, #07060b 75%);
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #welcome-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .welcome-box {
+      border: 1px solid var(--pink);
+      background: rgba(12, 9, 20, 0.92);
+      box-shadow: 0 0 35px rgba(123, 44, 191, 0.4), inset 0 0 20px rgba(255, 42, 133, 0.12);
+      max-width: 640px;
+      width: 100%;
+    }
+
+    .welcome-stage {
+      padding: 40px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .welcome-sub {
+      font-size: 0.8rem;
+      color: var(--purple-light);
+      letter-spacing: 2px;
+    }
+
+    .welcome-track-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-top: 82px;
+    }
+
+    #ufo-runner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px var(--pink-glow));
+      transform: translateX(-10px);
+      transition: left 0.08s linear;
+    }
+
+    #welcome-word {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.4rem, 7vw, 4.2rem);
+      letter-spacing: 8px;
+      color: #fff;
+      text-shadow: 0 0 14px var(--pink-glow), 2px 2px 0 var(--purple);
+      min-height: 1.2em;
+    }
+
+    .cursor-blink {
+      color: var(--pink);
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    #enter-btn-wrap {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      pointer-events: none;
+      margin-top: 6px;
+    }
+
+    #enter-btn-wrap.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      background: rgba(10, 8, 16, 0.95);
+      border-bottom: 1px solid var(--pink);
+      box-shadow: 0 0 15px rgba(123, 44, 191, 0.3);
+      z-index: 50;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-header img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 6px var(--pink-glow));
+    }
+
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--purple-light);
+    }
+
+    .top-nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.88rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      text-decoration: none;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      color: var(--pink);
+      border-color: var(--pink);
+      background: rgba(255, 42, 133, 0.1);
+      box-shadow: 0 0 8px var(--pink-glow);
+    }
+
+    .system-status {
+      font-size: 0.85rem;
+      color: var(--purple-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #00ff88;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #00ff88;
+    }
+
+    /* MAIN DESKTOP WORKSPACE */
+    .desktop {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1500px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* LEFT DESKTOP ICONS */
+    .desktop-icons {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .icon-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 8px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      width: 115px;
+      transition: 0.2s;
+    }
+
+    .icon-item:hover, .icon-item.active-folder {
+      background: rgba(123, 44, 191, 0.22);
+      border-color: var(--pink);
+    }
+
+    .icon-item img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .folder-svg {
+      width: 48px;
+      height: 42px;
+      fill: var(--purple);
+      stroke: var(--pink);
+      stroke-width: 1.5;
+      filter: drop-shadow(0 0 6px rgba(255, 42, 133, 0.35));
+    }
+
+    .icon-label {
+      font-size: 0.78rem;
+      color: var(--text-main);
+      word-break: break-word;
+      background: rgba(8, 7, 12, 0.75);
+      padding: 2px 4px;
+    }
+
+    /* WINDOWS GRID */
+    .windows-area {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* RETRO OS WINDOW */
+    .os-window {
+      background: var(--panel-bg);
+      border: 1px solid var(--pink);
+      box-shadow: 0 0 22px rgba(123, 44, 191, 0.35), inset 0 0 15px rgba(255, 42, 133, 0.06);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: opacity 0.2s ease;
+    }
+
+    .os-window.closed {
+      display: none;
+    }
+
+    .os-window.minimized .window-subbar,
+    .os-window.minimized .window-body {
+      display: none;
+    }
+
+    .window-header {
+      background: linear-gradient(90deg, var(--purple) 0%, var(--pink) 100%);
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 5px;
+    }
+
+    .win-btn {
+      width: 20px;
+      height: 20px;
+      border: 1px solid #fff;
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 0.72rem;
+      font-family: 'Share Tech Mono', monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .win-btn:hover {
+      background: #fff;
+      color: var(--bg-dark);
+    }
+
+    .window-subbar {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      color: var(--purple-light);
+      border-bottom: 1px solid rgba(255, 42, 133, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pink-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--pink);
+      display: inline-block;
+    }
+
+    .window-body {
+      padding: 16px;
+      position: relative;
+    }
+
+    /* WINDOW 01: FEATURED DROP */
+    .win-featured {
+      grid-column: 1 / 2;
+      grid-row: 1 / 3;
+    }
+
+    .featured-showcase {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 25px 10px;
+      background: radial-gradient(circle, rgba(157, 78, 221, 0.22) 0%, transparent 72%);
+      position: relative;
+      min-height: 330px;
+    }
+
+    .featured-showcase img.garment-hero {
+      width: 31%;
+      max-width: 190px;
+      object-fit: contain;
+      transition: transform 0.3s ease;
+      filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8));
+      cursor: pointer;
+    }
+
+    .featured-showcase img.garment-hero.center-piece {
+      width: 36%;
+      max-width: 225px;
+      transform: scale(1.08);
+      z-index: 2;
+    }
+
+    .featured-showcase img.garment-hero:hover {
+      transform: scale(1.13);
+    }
+
+    .floating-mascot {
+      position: absolute;
+      bottom: 12px;
+      right: 14px;
+      width: 85px;
+      height: 85px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px var(--pink-glow));
+      animation: float 3.5s ease-in-out infinite;
+      z-index: 5;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+
+    .featured-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 42, 133, 0.25);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .specs-box {
+      border: 1px solid var(--purple-light);
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      background: rgba(123, 44, 191, 0.12);
+    }
+
+    .cta-btn {
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      border: 1px solid #fff;
+      color: #fff;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: bold;
+      padding: 10px 18px;
+      cursor: pointer;
+      box-shadow: 0 0 14px var(--pink-glow);
+      transition: 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .cta-btn:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 22px var(--pink);
+    }
+
+    .cta-btn.soldout-btn {
+      background: rgba(255, 77, 77, 0.15);
+      border-color: #ff4d4d;
+      color: #ff4d4d;
+      box-shadow: none;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* WINDOW 02: ARCHIVE VIEWER */
+    .win-archive {
+      grid-column: 2 / 3;
+      grid-row: 1 / 2;
+    }
+
+    .carousel-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .arrow-side {
+      background: rgba(123, 44, 191, 0.25);
+      border: 1px solid var(--pink);
+      color: #fff;
+      padding: 14px 8px;
+      cursor: pointer;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+
+    .arrow-side:hover {
+      background: var(--pink);
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    .garment-card {
+      background: rgba(20, 17, 32, 0.9);
+      border: 1px solid rgba(199, 125, 255, 0.35);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.2s;
+      position: relative;
+    }
+
+    .garment-card:hover {
+      border-color: var(--pink);
+      box-shadow: 0 0 12px var(--pink-glow);
+      transform: translateY(-2px);
+    }
+
+    .garment-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: contain;
+      margin-bottom: 8px;
+    }
+
+    .card-meta {
+      width: 100%;
+      font-size: 0.72rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .badge-status {
+      color: var(--pink);
+      font-weight: bold;
+    }
+
+    .badge-soldout {
+      color: #ff4d4d;
+      border: 1px solid #ff4d4d;
+      padding: 0 4px;
+      font-size: 0.65rem;
+      align-self: flex-start;
+    }
+
+    .archive-nav-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .nav-pill {
+      background: rgba(123, 44, 191, 0.25);
+      border: 1px solid var(--purple-light);
+      color: var(--text-main);
+      padding: 5px 14px;
+      font-family: 'Share Tech Mono', monospace;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--pink);
+      background: rgba(255, 42, 133, 0.25);
+    }
+
+    /* WINDOW 03: MANIFESTO */
+    .win-manifesto {
+      grid-column: 2 / 3;
+      grid-row: 2 / 3;
+    }
+
+    .terminal-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .terminal-text span.highlight {
+      color: var(--pink);
+    }
+
+    .terminal-globe {
+      width: 85px;
+      height: 85px;
+      opacity: 0.85;
+      filter: drop-shadow(0 0 8px var(--purple-light));
+    }
+
+    .social-links {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* TICKER MARQUEE BOTTOM */
+    .marquee-bar {
+      background: linear-gradient(90deg, #1b0b2e 0%, #3a0ca3 50%, #1b0b2e 100%);
+      border-top: 1px solid var(--pink);
+      padding: 7px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      margin-top: auto;
+    }
+
+    .marquee-track {
+      display: inline-block;
+      animation: marquee 24s linear infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* MODAL POPUP */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 10, 0.85);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-window {
+      width: 100%;
+      max-width: 1000px;
+      background: var(--panel-bg);
+      border: 1px solid var(--pink);
+      box-shadow: 0 0 35px var(--pink-glow);
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.4fr 1.4fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .modal-body img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      background: radial-gradient(circle, rgba(157, 78, 221, 0.25), transparent);
+      padding: 10px;
+      border: 1px solid rgba(199, 125, 255, 0.3);
+    }
+
+    .modal-img-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flip-btn {
+      display: none;
+      background: rgba(123, 44, 191, 0.25);
+      border: 1px solid var(--pink);
+      color: #fff;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .flip-btn:hover {
+      background: var(--pink);
+      box-shadow: 0 0 12px var(--pink-glow);
+    }
+
+    .modal-details {
+      display: flex;
+      flex-direction: column;
+      height:100%;
+      padding-top: 6px;
+    }
+
+    .modal-details .cta-btn {
+      align-self: center;
+      margin: auto 0;
+      margin: auto 0;
+      font-size: 1.25rem;
+      padding: 18px 34px;
+      width: 85%;
+      text-align: center;
+    }
+
+    .modal-details h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      color: var(--pink);
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+
+    }
+
+    .modal-details p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .modal-nav-row {
+      margin-top:0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid rgba(199, 125, 255, 0.25);
+      gap: 8px;
+    }
+
+    .modal-counter {
+      font-size: 0.78rem;
+      color: var(--purple-light);
+    }
+
+    @media (max-width: 980px) {
+      .desktop {
+        grid-template-columns: 1fr;
+      }
+      .desktop-icons {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .windows-area {
+        grid-template-columns: 1fr;
+      }
+      .win-featured, .win-archive, .win-manifesto {
+        grid-column: 1 / -1;
+        grid-row: auto;
+      }
+      .modal-body {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- WELCOME SCREEN -->
+  <div id="welcome-screen">
+    <div class="welcome-box">
+      <div class="window-header">
+        <span>BOOT_SEQUENCE // BEFORE_DISASTER_OS.EXE</span>
+        <div class="window-controls">
+          <span class="win-btn">_</span>
+          <span class="win-btn">□</span>
+          <span class="win-btn" onclick="enterSite()">X</span>
+        </div>
+      </div>
+      <div class="welcome-stage">
+        <div class="welcome-sub">BAD CHOICES // GOOD STORIES</div>
+
+        <div class="welcome-track-wrap" id="welcome-track">
+          <img id="ufo-runner" src="images/Logos/ufo.png" alt="UFO" />
+          <div id="welcome-word"><span class="cursor-blink">_</span></div>
+        </div>
+
+        <div id="enter-btn-wrap">
+          <button class="cta-btn" onclick="enterSite()">[ BREACH ARCHIVE ]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP SYSTEM BAR -->
+  <header class="top-bar">
+    <div class="brand-header">
+      <img src="images/Logos/Devil_Logo_Page.png" alt="Before Disaster Logo" />
+      <div>
+        <div class="brand-title">BEFORE DISASTER</div>
+        <div class="brand-sub">// ARCHIVE OS v3.0</div>
+      </div>
+    </div>
+
+    <nav class="top-nav">
+      <button class="nav-btn active" onclick="openAndFilter('ALL', this)">[ ARCHIVE_CATALOG ]</button>
+      <button class="nav-btn" onclick="openWindow('win-featured')">[ FEATURED_DROP ]</button>
+      <button class="nav-btn" onclick="openWindow('win-manifesto')">[ MANIFESTO.TXT ]</button>
+      <a class="nav-btn" href="https://www.instagram.com/before_disaster_cl0th/" target="_blank">[ INSTAGRAM ]</a>
+    </nav>
+
+    <div class="system-status">
+      <span class="status-dot"></span>
+      <span>SYSTEM: ONLINE // <span id="clock">00:00:00</span></span>
+    </div>
+  </header>
+
+  <!-- MAIN DESKTOP -->
+  <main class="desktop">
+    <!-- LEFT SIDEBAR FOLDERS -->
+    <aside class="desktop-icons">
+      <div class="icon-item active-folder" onclick="openAndFilter('ALL', this)">
+        <img src="images/Logos/Devil_Logo_Page.png" alt="EXE" />
+        <span class="icon-label">BEFORE_DISASTER.EXE</span>
+      </div>
+
+      <div class="icon-item" onclick="openAndFilter('3-YEARS-ANS', this)">
+        <svg class="folder-svg" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+        <span class="icon-label">3_YEARS_ANS</span>
+      </div>
+
+      <div class="icon-item" onclick="openAndFilter('SUMMER-2026', this)">
+        <svg class="folder-svg" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+        <span class="icon-label">SUMMER_2026</span>
+      </div>
+
+      <div class="icon-item" onclick="openAndFilter('DROP-2025', this)">
+        <svg class="folder-svg" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+        <span class="icon-label">DROP_2025</span>
+      </div>
+
+      <div class="icon-item" onclick="openWindow('win-manifesto')">
+        <img src="images/Logos/Devil_Logo.png" alt="Manifesto" />
+        <span class="icon-label">MANIFESTO.TXT</span>
+      </div>
+
+      <a class="icon-item" href="https://www.instagram.com/before_disaster_cl0th/" target="_blank" rel="noopener noreferrer">
+      <img src="images/Logos/Devil_Logo_Hat.png" alt="Contact" />
+      <span class="icon-label">CONTACT.DAT</span>
+</a>
+    </aside>
+
+    <!-- WINDOWS WORKSPACE -->
+    <section class="windows-area">
+
+      <!-- WINDOW 01: FEATURED DROP -->
+      <article class="os-window win-featured" id="win-featured">
+        <div class="window-header">
+          <span>WINDOW_01: FEATURED_DROP.EXE</span>
+          <div class="window-controls">
+            <button class="win-btn" title="Minimize" onclick="minimizeWindow('win-featured')">_</button>
+            <button class="win-btn" title="Restore" onclick="restoreWindow('win-featured')">□</button>
+            <button class="win-btn" title="Close" onclick="closeWindow('win-featured')">X</button>
+          </div>
+        </div>
+        <div class="window-subbar">
+          <span class="pink-dot"></span>
+          <span>FEATURED DROP // 3 YEARS ANNIVERSARY // BAD CHOICES GOOD STORIES</span>
+        </div>
+        <div class="window-body">
+          <div class="featured-showcase">
+            <img class="garment-hero" src="images/3-years-ans/Anns.png" alt="3 Years Anniversary Tee" onclick="openModalById(0)" />
+            <img class="garment-hero center-piece" src="images/3-years-ans/Anns_Crewneck.png" alt="3 Years Crewneck" onclick="openModalById(1)" />
+            <img class="garment-hero" src="images/3-years-ans/Anns_Devil.png" alt="3 Years Devil Tee" onclick="openModalById(2)" />
+            <img class="floating-mascot" src="images/Logos/Devil_Logo_Page.png" alt="Mascot Sticker" />
+          </div>
+
+          <div class="featured-footer">
+            <div class="specs-box">
+              <div><strong>3 YEARS ANNIVERSARY COLLECTION</strong></div>
+              <div>100% HEAVYWEIGHT COTTON // BOX FIT</div>
+              <div>LIMITED PIECES // WORLDWIDE SHIPPING</div>
+            </div>
+            <button class="cta-btn" onclick="openModalById(1)">[ INSPECT COLLECTION ]</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- WINDOW 02: INTERACTIVE ARCHIVE VIEWER -->
+      <article class="os-window win-archive" id="win-archive">
+        <div class="window-header">
+          <span>WINDOW_02: ARCHIVE_VIEWER.EXE</span>
+          <div class="window-controls">
+            <button class="win-btn" title="Minimize" onclick="minimizeWindow('win-archive')">_</button>
+            <button class="win-btn" title="Restore" onclick="restoreWindow('win-archive')">□</button>
+            <button class="win-btn" title="Close" onclick="closeWindow('win-archive')">X</button>
+          </div>
+        </div>
+        <div class="window-subbar">
+          <span class="pink-dot"></span>
+          <span id="archive-subtitle">ARCHIVE // ALL DROPS // CLICK PIECE TO INSPECT</span>
+        </div>
+        <div class="window-body">
+          <div class="carousel-wrapper">
+            <button class="arrow-side" onclick="changeSlide(-1)">&lt;</button>
+            <div class="items-grid" id="archive-grid"></div>
+            <button class="arrow-side" onclick="changeSlide(1)">&gt;</button>
+          </div>
+
+          <div class="archive-nav-bottom">
+            <button class="nav-pill" onclick="changeSlide(-1)">&lt; PREV</button>
+            <span id="page-indicator" style="font-size: 0.78rem; color: var(--purple-light);">PAGE 1/1</span>
+            <button class="nav-pill" onclick="changeSlide(1)">NEXT &gt;</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- WINDOW 03: MANIFESTO.TXT -->
+      <article class="os-window win-manifesto" id="win-manifesto">
+        <div class="window-header">
+          <span>WINDOW_03: MANIFESTO.TXT</span>
+          <div class="window-controls">
+            <button class="win-btn" title="Minimize" onclick="minimizeWindow('win-manifesto')">_</button>
+            <button class="win-btn" title="Restore" onclick="restoreWindow('win-manifesto')">□</button>
+            <button class="win-btn" title="Close" onclick="closeWindow('win-manifesto')">X</button>
+          </div>
+        </div>
+        <div class="window-subbar">
+          <span class="pink-dot"></span>
+          <span>TERMINAL // BAD_CHOICES_GOOD_STORIES</span>
+        </div>
+        <div class="window-body">
+          <div class="terminal-content">
+            <div class="terminal-text">
+              <p><strong>BEFORE DISASTER®</strong> // SHOWROOM ARCHIVE</p>
+              <p>STATUS: <span class="highlight">ONLINE</span></p>
+              <p>TAGLINE: <span class="highlight">"BAD CHOICES, GOOD STORIES."</span></p>
+              <p>"LIVE IT BEFORE IT TURNS TO ASHES."</p>
+              <br />
+              <p>[+] 100% INDEPENDENT GREEK STREETWEAR</p>
+              <p>[+] HEAVYWEIGHT COTTON // BOX FIT // CUSTOM PRINTS</p>
+              <p>[+] HOW TO ORDER: DM <span class="highlight">@BEFORE_DISASTER_CL0TH</span></p>
+            </div>
+            <img class="terminal-globe" src="images/Logos/Devil_Logo.png" alt="Wireframe Devil" />
+          </div>
+
+          <div class="social-links">
+            <a class="cta-btn" href="https://www.instagram.com/before_disaster_cl0th/" target="_blank">[ DM ON INSTAGRAM ]</a>
+          </div>
+        </div>
+      </article>
+
+    </section>
+  </main>
+
+  <!-- BOTTOM MARQUEE -->
+  <footer class="marquee-bar">
+    <div class="marquee-track">
+      ★ BEFORE DISASTER // BAD CHOICES GOOD STORIES // WORLDWIDE SHIPPING // DM TO GRAB YOURS ★ 3 YEARS ANNIVERSARY COLLECTION OUT NOW &nbsp;&nbsp;&nbsp;&nbsp;
+      ★ BEFORE DISASTER // BAD CHOICES GOOD STORIES // WORLDWIDE SHIPPING // DM TO GRAB YOURS ★ 3 YEARS ANNIVERSARY COLLECTION OUT NOW &nbsp;&nbsp;&nbsp;&nbsp;
+    </div>
+  </footer>
+
+  <!-- PRODUCT DETAIL POP-UP MODAL -->
+  <div class="modal-overlay" id="item-modal" onclick="closeModal(event)">
+    <div class="modal-window" onclick="event.stopPropagation()">
+      <div class="window-header">
+        <span id="modal-win-title">ITEM_INSPECTOR.EXE</span>
+        <div class="window-controls">
+          <button class="win-btn" onclick="forceCloseModal()">X</button>
+        </div>
+      </div>
+      <div class="modal-body">
+      <div class="modal-img-wrap">
+          <img id="modal-img" src="" alt="Garment Preview" />
+          <button id="flip-btn" class="flip-btn" type="button" onclick="toggleGarmentSide()">
+            [ VIEW BACK &gt; ]
+          </button>
+        </div>
+        <div class="modal-details">
+          <h3 id="modal-title">PIECE NAME</h3>
+          <p id="modal-drop" style="color: var(--purple-light);">DROP: 3 YEARS ANNIVERSARY</p>
+          <p id="modal-desc">100% Heavyweight Cotton, Boxy Fit, Custom Silkscreen Print.</p>
+          <p id="modal-status" style="color: #00ff88; font-weight: bold;">STATUS: AVAILABLE</p>
+          <a class="cta-btn" id="modal-cta" href="https://www.instagram.com/before_disaster_cl0th/" target="_blank">[ DM TO GRAB YOURS ]</a>
+
+          <div class="modal-nav-row">
+            <button class="nav-pill" type="button" onclick="stepModal(-1)">&lt; PREV</button>
+            <span class="modal-counter" id="modal-counter">1 / 3</span>
+            <button class="nav-pill" type="button" onclick="stepModal(1)">NEXT &gt;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="products.js"></script>
+  <script>
+    // 1. WELCOME TYPEWRITER + UFO RUNNER
+    const welcomeText = "WELCOME";
+    const wordEl = document.getElementById("welcome-word");
+    const ufoEl = document.getElementById("ufo-runner");
+    const trackEl = document.getElementById("welcome-track");
+    const enterWrap = document.getElementById("enter-btn-wrap");
+
+    let charIndex = 0;
+    function typeWelcome() {
+      if (charIndex <= welcomeText.length) {
+        const currentStr = welcomeText.slice(0, charIndex);
+        wordEl.innerHTML = `${currentStr}<span class="cursor-blink">_</span>`;
+
+        const trackWidth = trackEl.offsetWidth || 260;
+        const progress = welcomeText.length > 0 ? charIndex / welcomeText.length : 0;
+        const maxLeft = Math.max(0, trackWidth - 64);
+        ufoEl.style.left = `${progress * maxLeft}px`;
+
+        charIndex++;
+        setTimeout(typeWelcome, 170);
+      } else {
+        ufoEl.style.left = `${Math.max(0, (trackEl.offsetWidth || 260) - 64)}px`;
+        enterWrap.classList.add("visible");
+      }
+    }
+
+    function enterSite() {
+      document.getElementById("welcome-screen").classList.add("hidden");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(typeWelcome, 300);
+    });
+
+    // 2. LIVE CLOCK
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toTimeString().split(' ')[0];
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // 3. WINDOW CONTROLS (_, □, X)
+    function closeWindow(winId) {
+      const win = document.getElementById(winId);
+      if (win) win.classList.add("closed");
+    }
+
+    function minimizeWindow(winId) {
+      const win = document.getElementById(winId);
+      if (win) win.classList.toggle("minimized");
+    }
+
+    function restoreWindow(winId) {
+      const win = document.getElementById(winId);
+      if (win) {
+        win.classList.remove("closed");
+        win.classList.remove("minimized");
+      }
+    }
+
+    function openWindow(winId) {
+      restoreWindow(winId);
+      const win = document.getElementById(winId);
+      if (win) win.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+
+    let currentFilter = 'ALL';
+    let currentPage = 0;
+    const itemsPerPage = 3;
+    let modalIndex = 0;
+
+    function getFilteredItems() {
+      if (currentFilter === 'ALL') return garments;
+      return garments.filter(item => item.drop === currentFilter);
+    }
+
+    function renderArchive() {
+      const grid = document.getElementById('archive-grid');
+      const filtered = getFilteredItems();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+
+      if (currentPage >= totalPages) currentPage = 0;
+      if (currentPage < 0) currentPage = totalPages - 1;
+
+      const start = currentPage * itemsPerPage;
+      const slice = filtered.slice(start, start + itemsPerPage);
+
+      grid.innerHTML = '';
+
+      if (slice.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 40px 10px; color: var(--purple-light);">
+          [ FOLDER EMPTY // UPLOADING ARCHIVE FILES SOON... ]
+        </div>`;
+      } else {
+        slice.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'garment-card';
+          card.onclick = () => openModal(item);
+          card.innerHTML = `
+            <img src="${item.image}" alt="${item.name}" />
+            <div class="card-meta">
+              <strong>${item.code}</strong>
+              ${item.soldOut
+                ? `<span class="badge-soldout">SOLD OUT</span>`
+                : `<span class="badge-status">// ${item.status}</span>`}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById('page-indicator').textContent = `PAGE ${currentPage + 1}/${totalPages}`;
+    }
+
+    function changeSlide(dir) {
+      const filtered = getFilteredItems();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+      currentPage = (currentPage + dir + totalPages) % totalPages;
+      renderArchive();
+    }
+
+    function filterDrop(dropName, el) {
+      currentFilter = dropName;
+      currentPage = 0;
+      document.getElementById('archive-subtitle').textContent = `ARCHIVE // FOLDER: ${dropName} // CLICK PIECE TO INSPECT`;
+
+      document.querySelectorAll('.icon-item').forEach(i => i.classList.remove('active-folder'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (el) {
+        if (el.classList.contains('icon-item')) el.classList.add('active-folder');
+        if (el.classList.contains('nav-btn')) el.classList.add('active');
+      }
+      renderArchive();
+    }
+
+    function openAndFilter(dropName, el) {
+      restoreWindow('win-featured');
+      restoreWindow('win-archive');
+      filterDrop(dropName, el);
+    }
+
+    let showingBack = false;
+    let modalItems = [];
+
+    function renderModalItem(index) {
+      if (modalItems.length === 0) return;
+      modalIndex = (index + modalItems.length) % modalItems.length;
+      const item = modalItems[modalIndex];
+      document.getElementById('modal-win-title').textContent = `${item.code}.EXE`;
+      document.getElementById('modal-img').src = item.image;
+      showingBack = false;
+      const flipBtn = document.getElementById('flip-btn');
+      if (item.backImage) {
+        flipBtn.style.display = 'inline-block';
+        flipBtn.textContent = '[ VIEW BACK > ]';
+      } else {
+        flipBtn.style.display = 'none';
+      }
+      document.getElementById('modal-title').textContent = item.name;
+      document.getElementById('modal-drop').textContent = `COLLECTION: ${item.drop}`;
+      document.getElementById('modal-desc').textContent = item.desc;
+      document.getElementById('modal-status').textContent = `STATUS: ${item.status}`;
+      document.getElementById('modal-status').style.color = item.soldOut ? '#ff4d4d' : '#00ff88';
+      document.getElementById('modal-counter').textContent = `${modalIndex + 1} / ${modalItems.length}`;
+
+      const ctaBtn = document.getElementById('modal-cta');
+      const isSoldOut = item.soldOut || item.status.toUpperCase() === 'SOLD OUT';
+
+      if (isSoldOut) {
+        ctaBtn.textContent = '[ YOU SLEPT ON THIS ]';
+        ctaBtn.classList.add('soldout-btn');
+      } else {
+        ctaBtn.textContent = '[ DM TO GRAB YOURS ]';
+        ctaBtn.classList.remove('soldout-btn');
+      }
+      }
+      function toggleGarmentSide() {
+      const item = modalItems[modalIndex];
+      if (!item.backImage) return;
+
+      showingBack = !showingBack;
+      document.getElementById('modal-img').src = showingBack ? item.backImage : item.image;
+      document.getElementById('flip-btn').textContent = showingBack ? '[ < VIEW FRONT ]' : '[ VIEW BACK > ]';
+    }
+
+
+    function openModal(item) {
+      modalItems = garments.filter(g => g.drop === item.drop);
+      const idx = modalItems.findIndex(g => g.id === item.id);
+      renderModalItem(idx >= 0 ? idx : 0);
+      document.getElementById('item-modal').classList.add('open');
+    }
+
+     function openModalById(id) {
+      const item = garments.find(g => g.id === id);
+      if (!item) return;
+      openModal(item);
+    }
+
+    function stepModal(dir) {
+      renderModalItem(modalIndex + dir);
+    }
+
+    function closeModal(e) {
+      if (e.target.id === 'item-modal') forceCloseModal();
+    }
+
+    function forceCloseModal() {
+      document.getElementById('item-modal').classList.remove('open');
+
+
+    }
+
+    renderArchive();
+  </script>
+</body>
+</html>
