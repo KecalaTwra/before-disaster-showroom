@@ -388,6 +388,44 @@
       grid-column: 1 / 2;
       grid-row: 1 / 3;
     }
+   body.archive-focus .win-archive {
+      grid-column: 1 / 2;
+      grid-row: 1 / 3;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.archive-focus .win-archive .window-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    body.archive-focus .win-archive .window-body img {
+      height: 300px;
+      width: 100%;
+      max-height: none;
+      max-width: none;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.8));
+      background: radial-gradient(circle, rgba(157, 78, 221, 0.18) 0%, transparent 72%);
+      padding: 12px 0;
+    }
+    body.archive-focus .win-featured {
+      grid-column: 2 / 3;
+      grid-row: 1 / 2;
+    }
+
+    body.archive-focus .featured-showcase {
+      min-height: 150px;
+      padding: 10px;
+    }
+
+    body.archive-focus .featured-showcase img.garment-hero {
+      max-width: 105px;
+    }
 
     .featured-showcase {
       display: flex;
@@ -684,6 +722,8 @@
       background: radial-gradient(circle, rgba(157, 78, 221, 0.25), transparent);
       padding: 10px;
       border: 1px solid rgba(199, 125, 255, 0.3);
+      cursor: zoom-in;
+      transition: transform 0.15s ease-out;
     }
 
     .modal-img-wrap {
@@ -692,6 +732,7 @@
       flex-direction: column;
       align-items: center;
       gap: 10px;
+      overflow: hidden;
     }
 
     .flip-btn {
@@ -820,8 +861,7 @@
 
     <nav class="top-nav">
       <button class="nav-btn active" onclick="openAndFilter('ALL', this)">[ ARCHIVE_CATALOG ]</button>
-      <button class="nav-btn" onclick="openWindow('win-featured')">[ FEATURED_DROP ]</button>
-      <button class="nav-btn" onclick="openWindow('win-manifesto')">[ MANIFESTO.TXT ]</button>
+<button class="nav-btn" onclick="resetLayout(); openWindow('win-featured')">[ FEATURED_DROP ]</button>      <button class="nav-btn" onclick="openWindow('win-manifesto')">[ MANIFESTO.TXT ]</button>
       <a class="nav-btn" href="https://www.instagram.com/before_disaster_cl0th/" target="_blank">[ INSTAGRAM ]</a>
     </nav>
 
@@ -835,7 +875,7 @@
   <main class="desktop">
     <!-- LEFT SIDEBAR FOLDERS -->
     <aside class="desktop-icons">
-      <div class="icon-item active-folder" onclick="openAndFilter('ALL', this)">
+      <div class="icon-item active-folder" onclick="resetLayout(); filterDrop('ALL', this)">
         <img src="images/Logos/Devil_Logo_Page.png" alt="EXE" />
         <span class="icon-label">BEFORE_DISASTER.EXE</span>
       </div>
@@ -1150,10 +1190,16 @@
     }
 
     function openAndFilter(dropName, el) {
+      document.body.classList.add('archive-focus');
       restoreWindow('win-featured');
       restoreWindow('win-archive');
       filterDrop(dropName, el);
     }
+     function resetLayout() {
+      document.body.classList.remove('archive-focus');
+      restoreWindow('win-featured');
+      restoreWindow('win-archive');
+    } 
 
     let showingBack = false;
     let modalItems = [];
@@ -1228,6 +1274,21 @@
     }
 
     renderArchive();
+
+    const modalZoomImg = document.querySelector('.modal-body img');
+    if (modalZoomImg) {
+      modalZoomImg.addEventListener('mousemove', (e) => {
+        const x = (e.offsetX / modalZoomImg.offsetWidth) * 100;
+        const y = (e.offsetY / modalZoomImg.offsetHeight) * 100;
+        modalZoomImg.style.transformOrigin = `${x}% ${y}%`;
+        modalZoomImg.style.transform = 'scale(2.2)';
+      });
+
+      modalZoomImg.addEventListener('mouseleave', () => {
+        modalZoomImg.style.transformOrigin = 'center center';
+        modalZoomImg.style.transform = 'scale(1)';
+      });
+    }
   </script>
 </body>
 </html>
