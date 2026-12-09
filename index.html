@@ -785,6 +785,32 @@
       line-height: 1.5;
     }
 
+  .soldout-walker-track {
+      display: none;
+      width: 100%;
+      height: 165px;
+      margin-bottom: -4px;
+      pointer-events: none;
+    }
+
+    .soldout-walker-track.active {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .soldout-walker-track img {
+      width: 160px !important;
+      height: 160px !important;
+      max-width: none !important;
+      max-height: none !important;
+      object-fit: contain;
+      padding: 0 !important;
+      border: none !important;
+      background: none !important;
+      cursor: default !important;
+    }
+
     .modal-nav-row {
       margin-top:0;
       display: flex;
@@ -1138,6 +1164,10 @@
           <p id="modal-status" style="color: #00ff88; font-weight: bold;">STATUS: AVAILABLE</p>
           <a class="cta-btn" id="modal-cta" href="https://www.instagram.com/before_disaster_cl0th/" target="_blank">[ DM TO GRAB YOURS ]</a>
 
+          <div id="soldout-walker" class="soldout-walker-track">
+          <img src="images/Logos/soldOut1.gif" alt="Sold Out" />
+        </div>
+
           <div class="modal-nav-row">
             <button class="nav-pill" type="button" onclick="stepModal(-1)">&lt; PREV</button>
             <span class="modal-counter" id="modal-counter">1 / 3</span>
@@ -1223,13 +1253,7 @@
     let itemsPerPage = 3;
     let modalIndex = 0;
 
-    window.addEventListener('resize', () => {
-      const next = window.innerWidth <= 600 ? 1 : 3;
-      if (next !== itemsPerPage) {
-        currentPage = 0;
-        renderArchive();
-      }
-    });
+    
 
     function getFilteredItems() {
       if (currentFilter === 'ALL') return garments;
@@ -1335,12 +1359,16 @@
       const ctaBtn = document.getElementById('modal-cta');
       const isSoldOut = item.soldOut || item.status.toUpperCase() === 'SOLD OUT';
 
+      const walker = document.getElementById('soldout-walker');
+
       if (isSoldOut) {
         ctaBtn.textContent = '[ YOU SLEPT ON THIS ]';
         ctaBtn.classList.add('soldout-btn');
+        if (walker) walker.classList.add('active');
       } else {
         ctaBtn.textContent = '[ DM TO GRAB YOURS ]';
         ctaBtn.classList.remove('soldout-btn');
+        if (walker) walker.classList.remove('active');
       }
       }
       function toggleGarmentSide() {

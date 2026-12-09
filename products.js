@@ -9,7 +9,7 @@
         status: "AVAILABLE",
         soldOut: false,
         image: "images/3-years-ans/Anns.png",
-        desc: "100% Heavyweight Cotton (260GSM) // Box Fit // Pink outline Before Disaster chest print & custom woven neck label."
+        desc: " Heavyweight Cotton  // Box Fit //  Before Disaster chest print & custom neck label."
       },
       {
         id: 1,
@@ -19,7 +19,7 @@
         status: "PRE-ORDER / LIMITED",
         soldOut: false,
         image: "images/3-years-ans/Anns_Crewneck.png",
-        desc: "Heavyweight French Terry Cotton // Relaxed Box Fit // Purple chest print & custom 3-Year neck tag."
+        desc: "Heavyweight Cotton // Normal Fit // Embroidered BD Character & custom 3-Year neck tag."
       },
       {
         id: 2,
@@ -29,7 +29,7 @@
         status: "SOLD OUT",
         soldOut: true,
         image: "images/3-years-ans/Anns_Devil.png",
-        desc: "100% Heavyweight Cotton // Box Fit // Monochrome Before Disaster mascot print on front."
+        desc: "100% Cotton // Normal Fit // Monochrome Before Disaster Character print on front."
       },
 //2025 DROP
     {
