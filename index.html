@@ -941,6 +941,67 @@
       #ufo-runner {
         width: 85px !important;
       }
+      .modal-overlay {
+        align-items: flex-start;
+        padding: 12px;
+        overflow-y: auto;
+      }
+      .modal-window {
+        max-height: 92vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        margin: auto 0;
+      }
+      .modal-window .window-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        flex-shrink: 0;
+      }
+      .modal-body {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .modal-details .cta-btn {
+        width: 100%;
+        padding: 14px 12px;
+        font-size: 0.82rem;
+        white-space: nowrap;
+      }
+
+      .modal-img-wrap {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: auto !important;
+        max-height: none !important;
+        aspect-ratio: auto !important;
+        overflow: visible !important;
+        padding-bottom: 12px;
+      }
+      .modal-img-wrap img {
+        width: 100% !important;
+        height: auto !important;
+        max-height: 260px !important;
+        object-fit: contain !important;
+      }
+      .flip-btn {
+        position: static !important;
+        transform: none !important;
+        margin: 12px auto 0 !important;
+        z-index: 10;
+      }
+
+    html:has(.modal-overlay.open),
+    body:has(.modal-overlay.open) {
+      overflow: hidden !important;
+    }
+
+    .modal-overlay,
+    .modal-body {
+      overscroll-behavior: contain;
     }
 
   </style>
@@ -1223,9 +1284,14 @@
     updateClock();
 
     // 3. WINDOW CONTROLS (_, □, X)
-    function closeWindow(winId) {
+      function closeWindow(winId) {
       const win = document.getElementById(winId);
-      if (win) win.classList.add("closed");
+      if (win) {
+        win.style.setProperty('display', 'none', 'important');
+      }
+      if (winId === 'win-archive') {
+        document.body.classList.remove('archive-focus');
+      }
     }
 
     function minimizeWindow(winId) {
@@ -1236,8 +1302,8 @@
     function restoreWindow(winId) {
       const win = document.getElementById(winId);
       if (win) {
-        win.classList.remove("closed");
-        win.classList.remove("minimized");
+        win.style.removeProperty('display');
+        win.classList.remove('minimized');
       }
     }
 
