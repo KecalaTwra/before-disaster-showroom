@@ -93,8 +93,9 @@
     }
 
     .welcome-sub {
-      font-size: 0.8rem;
-      color: var(--purple-light);
+      font-size: 1.6rem;
+      font-weight: bold;
+      color: #e0aaff;
       letter-spacing: 2px;
     }
 
@@ -110,8 +111,8 @@
       position: absolute;
       top: 0;
       left: 0;
-      width: 80px;
-      height: 80px;
+      width: 145px;
+      height: auto;
       object-fit: contain;
       filter: drop-shadow(0 0 10px var(--pink-glow));
       transform: translateX(-10px);
@@ -811,14 +812,111 @@
       .windows-area {
         grid-template-columns: 1fr;
       }
-      .win-featured, .win-archive, .win-manifesto {
+      .win-featured,
+      .win-archive,
+      .win-manifesto,
+      body.archive-focus .win-archive,
+      body.archive-focus .win-featured {
         grid-column: 1 / -1;
         grid-row: auto;
+        height: auto;
+      }
+      body.archive-focus .win-archive {
+        order: -1;
+      }
+      body.archive-focus .win-archive .window-body img {
+        height: 180px;
+        padding: 6px 0;
+      }
+      body.archive-focus .featured-showcase {
+        min-height: 200px;
+      }
+      body.archive-focus .featured-showcase img.garment-hero {
+        max-width: 140px;
       }
       .modal-body {
         grid-template-columns: 1fr;
       }
     }
+
+   @media (max-width: 600px) {
+      html, body {
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+      .desktop {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 10px;
+        gap: 14px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .windows-area {
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
+        width: 100%;
+      }
+      .window {
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+        box-sizing: border-box;
+      }
+      .desktop-icons {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+      .icon-item {
+        width: auto;
+        padding: 6px 4px;
+      }
+      .icon-label {
+        font-size: 0.65rem;
+        word-break: break-word;
+      }
+      .window-header {
+        font-size: 0.7rem;
+        padding: 6px 8px;
+        gap: 6px;
+      }
+      .window-subbar {
+        font-size: 0.65rem;
+        white-space: normal;
+        line-height: 1.3;
+      }
+      .featured-showcase {
+        min-height: 160px;
+        padding: 12px 4px;
+      }
+      .featured-showcase img.garment-hero {
+        width: 30%;
+        max-width: 100px;
+      }
+      /* 1. Κάρτες στο WINDOW_02: 1 ανά σειρά στο κινητό για να μη κόβονται */
+      #archive-grid,
+      .items-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 12px;
+      }
+
+      /* 2. Welcome screen & UFO σε μέγεθος κινητού */
+      .welcome-stage {
+        padding: 28px 14px 24px;
+      }
+      .welcome-sub {
+        font-size: 1.05rem;
+      }
+      #welcome-word {
+        font-size: 2.2rem !important;
+      }
+      #ufo-runner {
+        width: 85px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -835,7 +933,7 @@
         </div>
       </div>
       <div class="welcome-stage">
-        <div class="welcome-sub">BAD CHOICES // GOOD STORIES</div>
+        <div class="welcome-sub">BEFORE DISASTER // ARCHIVE</div>
 
         <div class="welcome-track-wrap" id="welcome-track">
           <img id="ufo-runner" src="images/Logos/ufo.png" alt="UFO" />
@@ -1122,8 +1220,16 @@
 
     let currentFilter = 'ALL';
     let currentPage = 0;
-    const itemsPerPage = 3;
+    let itemsPerPage = 3;
     let modalIndex = 0;
+
+    window.addEventListener('resize', () => {
+      const next = window.innerWidth <= 600 ? 1 : 3;
+      if (next !== itemsPerPage) {
+        currentPage = 0;
+        renderArchive();
+      }
+    });
 
     function getFilteredItems() {
       if (currentFilter === 'ALL') return garments;
@@ -1131,6 +1237,7 @@
     }
 
     function renderArchive() {
+      itemsPerPage = window.innerWidth <= 600 ? 1 : 3;
       const grid = document.getElementById('archive-grid');
       const filtered = getFilteredItems();
       const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
